@@ -1,8 +1,10 @@
 import express, { type Request } from "express";
+import { rateLimit } from "express-rate-limit";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { EventStore } from "./event-store";
 import { normalizeHeaders, prettyBody, replayHeaders } from "./webhook-utils";
+import { safeFetch } from "./network-policy";
 import type { WebhookEvent } from "../src/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -10,6 +12,7 @@ const root = join(__dirname, "..");
 const inboxId = "local";
 const store = new EventStore(join(root, ".data", "events.json"));
 const app = express();
+app.use(rateLimit({ windowMs: 60_000, limit: 180, standardHeaders: "draft-8", legacyHeaders: false }));
 
 app.use("/api", express.json({ limit: "2mb" }));
 
@@ -102,7 +105,7 @@ app.post("/api/events/:id/replay", async (request, response) => {
 
   const startedAt = Date.now();
   try {
-    const result = await fetch(target, {
+    const result = await safeFetch(target, {
       method: event.method,
       headers: replayHeaders(event.headers),
       body: ["GET", "HEAD"].includes(event.method) ? undefined : event.body,

@@ -56,12 +56,15 @@ curl -X POST http://localhost:8788/hooks/local \
 Some webhook providers cannot call `localhost`. While the receiver is running, open a second terminal:
 
 ```bash
+brew install cloudflared # macOS, one-time setup
 pnpm tunnel
 ```
 
 The command prints a temporary public URL forwarded to port `8788`. Append `/hooks/local` when configuring the provider.
 
 > Public tunnels use a third-party relay. Treat the URL as temporary, avoid real customer data, and stop the process when testing is complete.
+
+Replay targets are checked against an SSRF-safe network policy. Private and local addresses are blocked by default; start the server with `ALLOW_PRIVATE_NETWORK=true` only when you intentionally need to replay to a trusted local service.
 
 ## Docker
 
