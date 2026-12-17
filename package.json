@@ -1,12 +1,14 @@
 {
   "name": "avenor-webhook-lab",
   "version": "0.1.0",
+  "packageManager": "pnpm@11.25.0",
   "private": false,
   "type": "module",
   "description": "A local-first inbox for inspecting, replaying, and debugging webhooks.",
   "scripts": {
     "dev": "concurrently -k \"tsx watch server/index.ts\" \"vite\"",
     "server": "tsx server/index.ts",
+    "tunnel": "lt --port 8788 --print-requests",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run"
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.2",
     "concurrently": "^9.2.1",
+    "localtunnel": "^2.0.2",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vite": "^7.1.3",

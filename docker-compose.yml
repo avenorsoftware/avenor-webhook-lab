@@ -1,0 +1,11 @@
+services:
+  webhook-lab:
+    build: .
+    ports:
+      - "8788:8788"
+    volumes:
+      - webhook-data:/app/.data
+    restart: unless-stopped
+
+volumes:
+  webhook-data:
